@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --card-bg: #1e293b;
+      --input-bg: #334155;
+      --primary-blue: #38bdf8;
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+      --error-red: #fb7185;
+    }
+    body { 
+      font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; 
+      background-color: var(--bg-dark); 
+      color: var(--text-main);
+      padding: 20px; margin: 0; 
+      display: flex; justify-content: center; align-items: flex-start;
+      min-height: 100vh;
+    }
+    .container { 
+      background: var(--card-bg); padding: 40px 30px; border-radius: 24px; 
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4); 
+      width: 100%; max-width: 800px; box-sizing: border-box; 
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .header-box { text-align: center; margin-bottom: 40px; }
+    .header-box h1 { font-size: 30px; margin: 0; letter-spacing: 1px; color: var(--primary-blue); font-weight: 800; }
+    .header-box p { color: var(--text-dim); font-size: 15px; margin-top: 10px; }
+    .announcement-box { border-radius: 16px; margin-bottom: 35px; display: none; overflow: hidden; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .announcement-title { background: rgba(56, 189, 248, 0.15); padding: 12px 18px; font-weight: bold; color: var(--primary-blue); font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .input-row { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 25px; }
+    .input-group { flex: 1; min-width: 250px; position: relative; }
+    .full-width { flex: 0 0 100%; }
+    label { display: block; margin-bottom: 10px; font-weight: 600; color: var(--text-dim); font-size: 14px; }
+    input, select { width: 100%; padding: 15px; border: 2px solid transparent; border-radius: 14px; font-size: 16px; box-sizing: border-box; transition: all 0.3s ease; background: var(--input-bg); color: white; }
+    input:focus, select:focus { border-color: var(--primary-blue); outline: none; box-shadow: 0 0 15px rgba(56, 189, 248, 0.2); }
+    input.error-border, select.error-border { border-color: var(--error-red); animation: shake 0.4s; }
+    .error-hint { color: var(--error-red); font-size: 12px; margin-top: 6px; display: none; font-weight: bold; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 60% { transform: translateX(5px); } }
+    button { width: 100%; padding: 18px; background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%); color: white; border: none; border-radius: 14px; font-size: 18px; cursor: pointer; font-weight: bold; margin-top: 15px; transition: 0.3s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+    button:hover { filter: brightness(1.1); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37, 99, 235, 0.5); }
+    button:disabled { background: #475569 !important; cursor: not-allowed !important; filter: none !important; transform: none !important; box-shadow: none !important; opacity: 0.6; }
+    #result { margin-top: 45px; }
+    .serial-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    .serial-card { border: 1px solid rgba(255,255,255,0.15); padding: 25px; text-align: center; background: rgba(30, 41, 59, 0.8); cursor: pointer; border-radius: 20px; transition: all 0.3s ease; position: relative; }
+    .serial-card:hover { border-color: var(--primary-blue); background: rgba(56, 189, 248, 0.08); transform: translateY(-5px); }
+    .serial-text { font-size: 22px; font-weight: 800; color: #ffffff; display: block; margin: 10px 0; letter-spacing: 1.2px; }
+    .note { font-size: 13px; color: var(--text-dim); text-align: left; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 10px; margin-bottom: 15px; line-height: 1.6; border-left: 3px solid var(--primary-blue); }
+    .copy-hint { position: absolute; top: 12px; right: 12px; background: #ffffff; color: var(--bg-dark); padding: 5px 15px; border-radius: 30px; font-size: 13px; font-weight: bold; display: none; }
+    .click-to-copy { color: #ffffff; font-size: 14px; font-weight: 600; opacity: 0.9; letter-spacing: 0.8px; margin-top: 5px; display: block; }
+    .fail-msg { border: 1px solid var(--error-red); color: var(--error-red); padding: 25px; border-radius: 15px; text-align: center; font-weight: bold; background: rgba(251, 113, 133, 0.1); }
+    @media (max-width: 600px) { .container { padding: 30px 20px; } .header-box h1 { font-size: 24px; } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header-box">
+    <h1>iStuPass 國考平台序號兌換</h1>
+    <p>請輸入您的資訊以領取序號</p>
+  </div>
+  <div id="announceBox" class="announcement-box">
+    <div class="announcement-title">📢 重要公告</div>
+    <div id="announceContent"></div>
+  </div>
+  <div class="input-row">
+    <div class="input-group full-width">
+      <label>您的學校</label>
+      <select id="sheetName" onchange="clearError('sheetName')">
+        <option value="">載入中...</option>
+      </select>
+      <div id="sheetName-error" class="error-hint">⚠️ 請選擇學校</div>
+    </div>
+    <div class="input-group">
+      <label>學號</label>
+      <input type="text" id="sid" placeholder="請輸入學號" oninput="clearError('sid')">
+      <div id="sid-error" class="error-hint">⚠️ 請填寫學號</div>
+    </div>
+    <div class="input-group">
+      <label>電子信箱</label>
+      <input type="email" id="mail" placeholder="請輸入 Email" oninput="clearError('mail')">
+      <div id="mail-error" class="error-hint">⚠️ 請填寫電子信箱</div>
+    </div>
+  </div>
+  <button id="btn" onclick="send()">領取序號</button>
+  <div id="result"></div>
+</div>
+
+<script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycbx8OF6sUA8pq0yIby-4qgpRukE25IOD970U0Ic9VbnZ2h-L2UUPPNoqoCvIee6H_Br-/exec';
+  var isProcessing = false;
+
+  window.onload = function() {
+    fetch(API_URL + '?action=getAnnouncement')
+      .then(r => r.json())
+      .then(function(htmlText) {
+        if (htmlText) {
+          document.getElementById('announceContent').innerHTML = htmlText;
+          document.getElementById('announceBox').style.display = 'block';
+        }
+      });
+
+    fetch(API_URL + '?action=getSheetList')
+      .then(r => r.json())
+      .then(function(list) {
+        var select = document.getElementById('sheetName');
+        select.innerHTML = '<option value="">-- 請選擇您的學校 --</option>';
+        if (list) {
+          list.forEach(function(name) {
+            var opt = document.createElement('option');
+            opt.value = name; opt.innerHTML = name; select.appendChild(opt);
+          });
+        }
+      });
+  };
+
+  function clearError(id) {
+    document.getElementById(id).classList.remove('error-border');
+    document.getElementById(id + '-error').style.display = 'none';
+  }
+
+  function send() {
+    if (isProcessing) return;
+
+    var sheet = document.getElementById('sheetName');
+    var sid = document.getElementById('sid');
+    var mail = document.getElementById('mail');
+    var btn = document.getElementById('btn');
+    var resDiv = document.getElementById('result');
+    var hasError = false;
+
+    if (!sheet.value) { sheet.classList.add('error-border'); document.getElementById('sheetName-error').style.display = 'block'; hasError = true; }
+    if (!sid.value.trim()) { sid.classList.add('error-border'); document.getElementById('sid-error').style.display = 'block'; hasError = true; }
+    if (!mail.value.trim()) { mail.classList.add('error-border'); document.getElementById('mail-error').style.display = 'block'; hasError = true; }
+
+    if (hasError) return;
+
+    isProcessing = true;
+    btn.disabled = true;
+    btn.innerText = '查詢中，請稍候...';
+    resDiv.innerHTML = '';
+
+    fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'redeemSerial',
+        studentId: sid.value,
+        email: mail.value,
+        sheetName: sheet.value
+      })
+    })
+    .then(r => r.json())
+    .then(function(res) {
+      isProcessing = false;
+      btn.disabled = false;
+      btn.innerText = '領取序號';
+
+      if (res.status === 'success') {
+        var out = "<p style='text-align:center; color:var(--primary-blue); font-weight:600; margin-bottom:20px;'>驗證成功！點擊卡片即可複製序號：</p><div class='serial-grid'>";
+        res.data.forEach(function(item) {
+          out += '<div class="serial-card" onclick="copyIt(this, \'' + item.serial + '\')">' +
+                 '<div class="copy-hint">已複製</div>' +
+                 '<div class="note"><b>說明：</b>' + item.note + '</div>' +
+                 '<span class="serial-text">' + item.serial + '</span>' +
+                 '<span class="click-to-copy">點擊複製</span>' +
+                 '</div>';
+        });
+        out += '</div>';
+        resDiv.innerHTML = out;
+      } else {
+        resDiv.innerHTML = '<div class="fail-msg">' + res.msg + '</div>';
+      }
+    })
+    .catch(function() {
+      isProcessing = false;
+      btn.disabled = false;
+      btn.innerText = '領取序號';
+      resDiv.innerHTML = '<div class="fail-msg">網路請求失敗，請稍後再試。</div>';
+    });
+  }
+
+  function copyIt(el, txt) {
+    var inp = document.createElement('textarea');
+    inp.value = txt; document.body.appendChild(inp); inp.select(); document.execCommand('copy'); document.body.removeChild(inp);
+    var hint = el.querySelector('.copy-hint');
+    hint.style.display = 'block';
+    el.style.borderColor = '#ffffff';
+    setTimeout(function() { hint.style.display = 'none'; el.style.borderColor = 'rgba(255,255,255,0.15)'; }, 2000);
+  }
+</script>
+</body>
+</html>
