@@ -148,8 +148,8 @@
       method: 'POST',
       body: JSON.stringify({
         action: 'redeemSerial',
-        studentId: sid.value,
-        email: mail.value,
+        studentId: sid.value.trim(),
+        email: mail.value.trim(),
         sheetName: sheet.value
       })
     })
